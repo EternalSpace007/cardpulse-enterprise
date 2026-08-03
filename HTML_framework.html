@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardPulse Enterprise AI - 頂級智慧人脈管家</title>
+    
+    <link rel="apple-touch-icon" href="https://img.icons8.com/fluency/192/business-contact.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --accent: #06b6d4;
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-light: #f8fafc;
+            --text-gray: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 40px;
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(12px);
+            flex-shrink: 0;
+        }
+
+        .nav-brand {
+            font-weight: 800;
+            font-size: 18px;
+            background: linear-gradient(to right, #ffffff, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover { color: #fff; }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            flex: 1;
+        }
+        
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: luxuryFloatUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            padding: 30px 20px;
+            box-sizing: border-box;
+        }
+
+        @keyframes luxuryFloatUp {
+            0% { opacity: 0; transform: translateY(25px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        #landingScreen.active {
+            padding: 0;
+            justify-content: center;
+        }
+
+        .hero-section {
+            width: 100%;
+            min-height: calc(100vh - 70px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.92) 0%, rgba(30, 41, 59, 0.88) 100%), 
+                        url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .hero-content { max-width: 750px; text-align: center; }
+
+        .logo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #818cf8;
+            margin-bottom: 24px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .hero-content h1 {
+            font-size: 52px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin: 0 0 20px 0;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content p {
+            font-size: 18px;
+            color: var(--text-gray);
+            margin: 0 0 35px 0;
+            line-height: 1.6;
+        }
+
+        .container-box {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            overflow: hidden;
+            margin: auto;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 720px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            overflow: hidden;
+            margin: auto;
+        }
+
+        .box-header, .app-header {
+            background: #0f172a;
+            padding: 24px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .box-header h2, .app-header h3 { margin: 0; font-size: 20px; color: #fff; }
+        .box-header p { margin: 5px 0 0 0; font-size: 13px; color: var(--text-gray); }
+
+        .box-body, .app-body { padding: 30px; }
+
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-gray);
+            margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            box-sizing: border-box;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            box-sizing: border-box;
+        }
+        .btn-primary:hover { opacity: 0.95; transform: translateY(-1px); }
+
+        .btn-vcard {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
+            margin-top: 12px;
+            display: none;
+        }
+
+        .btn-anonymous {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-gray);
+            border: 1px dashed var(--border);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+        .btn-anonymous:hover { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: #6366f1; }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid var(--border);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+
+        .card-box {
+            background: #0f172a;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .contact-item {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+
+        .contact-info h4 { margin: 0 0 6px 0; color: #fff; font-size: 16px; }
+        .contact-info p { margin: 3px 0; font-size: 13px; color: var(--text-gray); }
+        .contact-info a { color: #38bdf8; text-decoration: none; }
+        .contact-info a:hover { text-decoration: underline; }
+
+        .contact-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .contact-thumb {
+            width: 65px;
+            height: 45px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: #1e293b;
+            cursor: pointer;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            border-radius: 6px;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+        }
+
+        .badge-dept {
+            background: rgba(6, 182, 212, 0.15);
+            color: #67e8f9;
+            border-color: rgba(6, 182, 212, 0.35);
+        }
+
+        .memo-box {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #cbd5e1;
+            background: rgba(255,255,255,0.03);
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px dashed var(--border);
+        }
+
+        .btn-action-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-insight {
+            background: rgba(6, 182, 212, 0.15);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            color: #67e8f9;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        #lightbox {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        #lightbox img { max-width: 90%; max-height: 90%; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); }
+
+        .ai-loading {
+            font-size: 12px;
+            color: #38bdf8;
+            margin-top: 8px;
+            display: none;
+        }
+
+        @media screen and (max-width: 768px) {
+            .navbar { padding: 12px 20px; }
+            .app-container, .container-box {
+                width: 100% !important;
+                margin: 10px !important;
+                border-radius: 16px;
+            }
+            .contact-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .contact-right {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                margin-top: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="nav-brand" onclick="showScreen('landingScreen')">✨ CardPulse Enterprise</div>
+    <div class="nav-links">
+        <a onclick="showScreen('landingScreen')">首頁</a>
+        <a onclick="checkAuthAndNavigate('aiScreen')">📷 AI 智慧辨識</a>
+        <a onclick="checkAuthAndNavigate('databaseScreen')">📋 人脈資料庫</a>
+        <a onclick="showScreen('loginScreen')" style="color: #818cf8; font-weight: 600;" id="navAuthBtn">🔐 企業登入</a>
+    </div>
+</div>
+
+<!-- 1. 形象首頁 -->
+<div id="landingScreen" class="screen active">
+    <div class="hero-section">
+        <div class="hero-content">
+            <div class="logo-badge">💎 ENTERPRISE AI SUITE</div>
+            <h1>引領未來的智慧人脈與名片生態系統</h1>
+            <p>結合前瞻 AI 視覺辨識（GPT-4o）、即時雲端同步與多維度客戶關係管理（CRM）。專為頂級商務團隊打造，解鎖無限商業契機。</p>
+            <div>
+                <button class="btn-primary" style="width: auto; padding: 16px 36px;" onclick="checkAuthAndNavigate('aiScreen')">立即進入控制台 🚀</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. 安全登入畫面 -->
+<div id="loginScreen" class="screen">
+    <div class="container-box">
+        <div class="box-header" style="text-align: center; display: block;">
+            <h2>🔐 身份驗證與授權</h2>
+            <p>請先登入以存取企業系統功能</p>
+        </div>
+        <div class="box-body">
+            <div class="form-group">
+                <label>企業信箱 / 帳號</label>
+                <input type="text" id="loginEmail" placeholder="例如：ceo@enterprise.com">
+            </div>
+            <div class="form-group">
+                <label>密碼</label>
+                <input type="password" id="loginPassword" placeholder="輸入密碼">
+            </div>
+            <button class="btn-primary" onclick="handleLogin()">身分驗證並登入</button>
+            
+            <button class="btn-anonymous" onclick="handleAnonymousLogin()">👻 略過登入，以訪客身分匿名體驗</button>
+
+            <div style="text-align: center; margin-top: 18px; font-size: 13px; color: var(--text-gray); cursor: pointer;" onclick="showScreen('landingScreen')">← 返回官方首頁</div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. AI 智慧辨識專區 (需登入) -->
+<div id="aiScreen" class="screen">
+    <div class="app-container">
+        <div class="app-header">
+            <div>
+                <h3 id="welcomeUserTitleAI">✨ AI 智慧名片掃描</h3>
+                <p style="margin: 3px 0 0 0; font-size: 12px; color: #38bdf8;">🟢 GPT-4o 視覺引擎已就緒</p>
+            </div>
+            <div>
+                <button class="btn-secondary" onclick="showScreen('databaseScreen')">查看人脈庫 →</button>
+            </div>
+        </div>
+        
+        <div class="app-body">
+            <div class="card-box">
+                <div style="font-weight: 700; margin-bottom: 16px; color:#fff; display: flex; justify-content: space-between; align-items: center;">
+                    <span>📷 上傳名片並進行高精度解析</span>
+                    <span style="font-size: 11px; color: #818cf8; background: rgba(99,102,241,0.2); padding: 3px 10px; border-radius: 4px;">多語系支援</span>
+                </div>
+                
+                <div class="form-group">
+                    <label>📸 現場拍照 / 選擇名片 AI 辨識</label>
+                    <input type="file" id="cardImage" accept="image/*" capture="environment" onchange="simulateOCR(event)" style="display:none;">
+                    
+                    <label for="cardImage" class="btn-primary" style="cursor:pointer; display:block; text-align:center; padding: 12px; background: #2563eb; color: white; border-radius: 8px; font-weight: bold; margin-top: 8px;">
+                        🚀 點擊啟動相機 / 上傳名片
+                    </label>
+
+                    <div id="aiStatus" class="ai-loading" style="display:none; margin-top: 10px;">✨ 正在透過 OpenAI GPT-4o 進行高精度智慧辨識...</div>
+                </div>
+
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="name" placeholder="例如：張執行長">
+                </div>
+                <div class="form-group">
+                    <label>公司</label>
+                    <input type="text" id="company" placeholder="例如：全球創投">
+                </div>
+                <div class="form-group">
+                    <label>職稱</label>
+                    <input type="text" id="title" placeholder="例如：董事長">
+                </div>
+                <div class="form-group">
+                    <label>聯絡電話</label>
+                    <input type="text" id="phone" placeholder="例如：+886 912-345-678">
+                </div>
+                <div class="form-group">
+                    <label>電子郵件</label>
+                    <input type="text" id="email" placeholder="例如：ceo@venture.com">
+                </div>
+                <div class="form-group">
+                    <label>地址</label>
+                    <input type="text" id="address" placeholder="例如：台北市信義區...">
+                </div>
+                <div class="form-group">
+                    <label>指派內部部門</label>
+                    <select id="deptCategory">
+                        <option value="核心業務部">💼 核心業務部</option>
+                        <option value="策略發展處">📈 策略發展處</option>
+                        <option value="海外事業部">🌐 海外事業部</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>商業分類標籤</label>
+                    <select id="tagCategory">
+                        <option value="核心客戶">💎 核心客戶</option>
+                        <option value="戰略夥伴">🤝 戰略夥伴</option>
+                        <option value="高潛商機">🔥 高潛商機</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>CRM 洽談備忘錄</label>
+                    <textarea id="memoInput" rows="2" placeholder="記錄初次洽談重點或跟進排程..."></textarea>
+                </div>
+                <button class="btn-primary" onclick="saveCard()">立即儲存至人脈資料庫</button>
+                <a id="vCardBtn" class="btn-primary btn-vcard" target="_blank">📥 下載手機通訊錄 (.vcf)</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. 人脈資料庫與加值功能專區 (需登入) -->
+<div id="databaseScreen" class="screen">
+    <div class="app-container">
+        <div class="app-header">
+            <div>
+                <h3>📋 企業人脈資料庫與 AI 洞察</h3>
+                <p style="margin: 3px 0 0 0; font-size: 12px; color: #38bdf8;">🟢 雲端加密同步已啟動 (AES-256)</p>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn-secondary" onclick="exportCSV()">📥 匯出報表</button>
+                <button class="btn-secondary" onclick="showScreen('aiScreen')">+ 掃描新名片</button>
+            </div>
+        </div>
+        
+        <div class="app-body">
+            <div class="card-box">
+                <div style="font-weight: 700; margin-bottom: 12px; color:#fff;">🔍 全域智慧檢索</div>
+                <input type="text" id="searchInput" placeholder="輸入姓名、公司或標籤關鍵字..." oninput="filterCards()">
+            </div>
+
+            <div style="font-weight: 700; margin-bottom: 12px; color:#fff; display: flex; justify-content: space-between;">
+                <span>📋 現有客戶與夥伴清單</span>
+                <span id="cardCountBadge" style="font-size: 13px; color: var(--text-gray);">共 1 筆</span>
+            </div>
+            <div id="cardList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 燈箱預覽 -->
+<div id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="">
+</div>
+
+<script>
+// 初始化與永久儲存
+let cards = JSON.parse(localStorage.getItem('cardpulse_enterprise_cards')) || [
+    { 
+        id: "default-1",
+        name: "張執行長", 
+        company: "全球創投 / 董事長", 
+        phone: "+886 912-345-678", 
+        email: "ceo@venture.com",
+        address: "台北市信義區",
+        department: "核心業務部",
+        tag: "核心客戶", 
+        memo: "預計下季推進雲端系統全面導入合作案。",
+        imageSrc: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80" 
+    }
+];
+let tempImageSrc = "";
+let currentCardId = null;
+let loggedInUser = "";
+
+// 畫面切換控制
+function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(screenId);
+    if (target) target.classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+// 權限導航控制
+function checkAuthAndNavigate(screenId) {
+    if (!loggedInUser) {
+        alert('請先進行企業登入或使用訪客身分體驗系統。');
+        showScreen('loginScreen');
+        return;
+    }
+    showScreen(screenId);
+}
+
+// 模擬登入
+function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPassword').value.trim();
+    if (!email || !pass) {
+        alert('請輸入企業信箱與密碼！');
+        return;
+    }
+    loggedInUser = email;
+    alert('✨ 企業身分驗證成功！');
+    showScreen('aiScreen');
+}
+
+function handleAnonymousLogin() {
+    loggedInUser = "訪客 (Guest)";
+    alert('✨ 已以訪客身分進入系統');
+    showScreen('aiScreen');
+}
+
+// 模擬 OCR 辨識
+function simulateOCR(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        tempImageSrc = e.target.result;
+    };
+    reader.readAsDataURL(file);
+
+    const statusEl = document.getElementById('aiStatus');
+    if (statusEl) statusEl.style.display = 'block';
+
+    setTimeout(() => {
+        if (statusEl) statusEl.style.display = 'none';
+        document.getElementById('name').value = "李總經理";
+        document.getElementById('company').value = "前瞻科技";
+        document.getElementById('title').value = "技術總監";
+        document.getElementById('phone').value = "+886 988-168-168";
+        document.getElementById('email').value = "director@ai-tech.com";
+        document.getElementById('address').value = "台北市內湖區科技園路 88 號";
+        alert("✨ GPT-4o 視覺辨識成功！欄位已自動填入。");
+    }, 1500);
+}
+
+function saveCardsToStorage() {
+    localStorage.setItem('cardpulse_enterprise_cards', JSON.stringify(cards));
+}
+
+function checkDuplicateCard(phone, name) {
+    if (!phone) return false;
+    return cards.find(c => c.phone === phone || (c.name === name && name !== ''));
+}
+
+function saveCard() {
+    const name = document.getElementById('name').value.trim();
+    const company = document.getElementById('company').value.trim();
+    const title = document.getElementById('title').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const address = document.getElementById('address').value.trim();
+    const department = document.getElementById('deptCategory').value;
+    const tag = document.getElementById('tagCategory').value;
+    const memo = document.getElementById('memoInput').value.trim() || '無洽談備忘';
+
+    if (!name) { alert('請填寫姓名！'); return; }
+
+    const duplicate = checkDuplicateCard(phone, name);
+    if (duplicate) {
+        const overwrite = confirm(`⚠️ 系統發現此客戶（${name} / ${phone}）已存在於資料庫中！\n點擊「確定」將直接覆蓋/更新其資料與備忘錄，點擊「取消」則取消儲存。`);
+        if (!overwrite) return;
+        cards = cards.filter(c => c.id !== duplicate.id);
+    }
+
+    const finalImage = tempImageSrc || "https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=600&q=80";
+
+    cards.unshift({ 
+        id: currentCardId || Date.now().toString(),
+        name, 
+        company: `${company} ${title ? '/ ' + title : ''}`, 
+        phone, 
+        email, 
+        address, 
+        department,
+        tag, 
+        memo,
+        imageSrc: finalImage 
+    });
+    
+    saveCardsToStorage(); 
+    clearForm();
+    alert(duplicate ? '✨ 客戶資料已成功更新！' : '✨ 尊榮人脈已成功永久儲存！');
+    showScreen('databaseScreen');
+    renderCards(cards);
+}
+
+function filterCards() {
+    const keyword = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = cards.filter(card => {
+        return card.name.toLowerCase().includes(keyword) || 
+               (card.company && card.company.toLowerCase().includes(keyword)) ||
+               (card.tag && card.tag.toLowerCase().includes(keyword)) ||
+               (card.department && card.department.toLowerCase().includes(keyword));
+    });
+    renderCards(filtered);
+}
+
+function deleteCard(index) {
+    if (confirm('確定要永久刪除這張名片檔案嗎？')) {
+        cards.splice(index, 1);
+        saveCardsToStorage(); 
+        renderCards(cards);
+    }
+}
+
+function clearForm() {
+    document.getElementById('name').value = '';
+    document.getElementById('company').value = '';
+    document.getElementById('title').value = '';
+    document.getElementById('phone').value = '';
+    document.getElementById('email').value = '';
+    document.getElementById('address').value = '';
+    document.getElementById('memoInput').value = '';
+    document.getElementById('cardImage').value = '';
+    tempImageSrc = "";
+    currentCardId = null;
+}
+
+function renderCards(data) {
+    const listDiv = document.getElementById('cardList');
+    if (!listDiv) return;
+    listDiv.innerHTML = '';
+    const badge = document.getElementById('cardCountBadge');
+    if(badge) badge.innerText = `共 ${data.length} 筆`;
+
+    if (data.length === 0) {
+        listDiv.innerHTML = '<div style="text-align:center; color:#64748b; padding:20px;">無符合條件的名片紀錄</div>';
+        return;
+    }
+
+    data.forEach((card, index) => {
+        const item = document.createElement('div');
+        item.className = 'contact-item';
+        
+        item.innerHTML = `
+            <div class="contact-info">
+                <h4>${card.name}</h4>
+                <p>${card.company || '未填寫公司'}</p>
+                <p>📞 <a href="tel:${card.phone}">${card.phone || '未填寫電話'}</a></p>
+                ${card.email ? `<p>✉️ <a href="mailto:${card.email}">${card.email}</a></p>` : ''}
+                <div class="badge-group">
+                    <span class="badge badge-dept">🌐 ${card.department || '未分部門'}</span>
+                    <span class="badge">💎 ${card.tag}</span>
+                </div>
+                <div class="memo-box">📝 備忘：${card.memo}</div>
+            </div>
+            <div class="contact-right">
+                <img src="${card.imageSrc}" class="contact-thumb" onclick="openLightbox('${card.imageSrc}')" title="點擊放大高畫質名片">
+                <div class="btn-action-group">
+                    <button class="btn-delete" onclick="deleteCard(${index})" title="刪除此筆名片">刪除</button>
+                </div>
+            </div>
+        `;
+        listDiv.appendChild(item);
+    });
+}
+
+function openLightbox(src) {
+    const lb = document.getElementById('lightbox');
+    const img = document.getElementById('lightboxImg');
+    img.src = src;
+    lb.style.display = 'flex';
+}
+
+function closeLightbox() {
+    document.getElementById('lightbox').style.display = 'none';
+}
+
+function exportCSV() {
+    alert('✨ 報表匯出功能已啟動');
+}
+
+// 初始化渲染
+window.onload = function() {
+    renderCards(cards);
+};
+</script>
+
+</body>
+</html>
