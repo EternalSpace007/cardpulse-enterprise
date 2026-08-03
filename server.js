@@ -3,12 +3,16 @@ const multer = require('multer');
 const OpenAI = require('openai');
 const cors = require('cors');
 const fs = require('fs');
+const path = require('path');
 
 const app = express();
 const upload = multer({ dest: 'uploads/' });
 
 app.use(cors());
 app.use(express.json());
+
+// 關鍵設定：讓後端伺服器能夠對外提供 public 資料夾中的前端網頁檔案
+app.use(express.static(path.join(__dirname, 'public')));
 
 const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY || 'YOUR_OPENAI_API_KEY'
